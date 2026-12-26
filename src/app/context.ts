@@ -1,0 +1,30 @@
+import { createContext, useContext } from "react";
+import type { Trip, Member } from "../types/trip";
+import type { Home, Draft } from "../services/api";
+import type { calculate, Entry } from "../lib/finance";
+export type Plan = ReturnType<typeof calculate>["plan"][number];
+export type DialogState = {
+  type: string;
+  entry?: Entry;
+  member?: Member;
+  plan?: Plan;
+};
+export type WorkspaceData = Home & {
+  demo: boolean;
+  user: string;
+  base: string;
+  trip: Trip;
+  me: Member;
+  admin: boolean;
+  page: string;
+  stats: ReturnType<typeof calculate>;
+  fmt: (n: number) => string;
+  name: (id: string) => string;
+  open: (type: string, data?: Omit<DialogState, "type">) => void;
+  close: () => void;
+  save: (op: string, d?: object, t?: string) => Promise<string>;
+  busy: boolean;
+  drafts: Draft[];
+};
+export const Context = createContext<WorkspaceData | null>(null);
+export const useTrip = () => useContext(Context)!;
