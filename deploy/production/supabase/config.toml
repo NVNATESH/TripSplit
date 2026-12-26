@@ -1,0 +1,8 @@
+project_id = "tripsplit"
+
+[auth]
+site_url = "https://tripsplit-alpha-black.vercel.app"
+additional_redirect_urls = [
+  "https://tripsplit-alpha-black.vercel.app/app",
+  "https://tripsplit-alpha-black.vercel.app/auth/reset"
+]

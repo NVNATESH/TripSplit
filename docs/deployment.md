@@ -10,6 +10,22 @@
 
 The database and compiled client are deployed. The Supabase dashboard redirect allowlist and email sender were not verified. Complete the URL configuration and provider steps below before relying on account emails. The Google option stays hidden unless explicitly enabled at build time. The browser connection could not access the signed-in Chrome dashboard during this deployment.
 
+### Production email redirects
+
+The production-only configuration lives in `deploy/production/supabase/config.toml`. The root Supabase file is for local development. Never push the local development settings to production.
+
+With Supabase CLI 3.8.0, run the following from the repository root after signing in with `npx supabase login`.
+
+```sh
+npx supabase config diff --remote=cmgunjlpiamptwhhydjp --workdir deploy/production
+npx supabase config push --remote=cmgunjlpiamptwhhydjp --workdir deploy/production
+npx supabase config diff --remote=cmgunjlpiamptwhhydjp --workdir deploy/production
+```
+
+Review the diff before accepting. Only the site URL and the redirect list should change. Preserve any other required redirect destinations before applying. The final diff should show no changes. The same two settings can be saved in the dashboard as described below.
+
+Expired or previously used links cannot be refreshed by changing redirects. Request a new email after saving the configuration. TripSplit handles invalid confirmation and password recovery links when the browser returns to the production site. It cannot handle a link that sends the browser to localhost.
+
 ## Fix email delivery for public signup
 
 Supabase counts signup and recovery email requests against a shared project limit. Its [built-in SMTP service](https://supabase.com/docs/guides/auth/auth-smtp) is intended for testing with project team members. The app pauses repeat requests for a minute after an email limit error. That cooldown does not reset the [provider quota](https://supabase.com/docs/guides/auth/rate-limits).
