@@ -10,6 +10,15 @@
 
 The database and compiled client are deployed. The Supabase dashboard redirect allowlist and email sender were not verified. Complete the URL configuration and provider steps below before relying on account emails. The Google option stays hidden unless explicitly enabled at build time. The browser connection could not access the signed-in Chrome dashboard during this deployment.
 
+## Fix email delivery for public signup
+
+Supabase counts signup and recovery email requests against a shared project limit. Its [built-in SMTP service](https://supabase.com/docs/guides/auth/auth-smtp) is intended for testing with project team members. The app pauses repeat requests for a minute after an email limit error. That cooldown does not reset the [provider quota](https://supabase.com/docs/guides/auth/rate-limits).
+
+1. Configure a transactional email provider with an authorized sender. For example, [Resend's Supabase instructions](https://resend.com/docs/send-with-supabase-smtp) require a verified domain. Create a sending key scoped to that domain.
+2. In [Supabase SMTP settings](https://supabase.com/dashboard/project/cmgunjlpiamptwhhydjp/auth/smtp), enable custom SMTP, choose TripSplit as the sender name and enter a sender address on the verified domain. For Resend use host `smtp.resend.com`, port `465`, username `resend`, and enter the sending key directly as the SMTP password. Never put it in Vite variables or source control.
+3. Save, review the project's [Auth limits](https://supabase.com/dashboard/project/cmgunjlpiamptwhhydjp/auth/rate-limits) and check the URL configuration below. Keep email confirmation enabled. No frontend rebuild is needed for SMTP changes.
+4. Use a controlled inbox to test [resending a confirmation](https://tripsplit-alpha-black.vercel.app/auth/resend), opening the latest link and signing in. Check delivery logs and spam folders before retrying. Do not add travelers to the Supabase organization to receive email.
+
 ## Set up another environment
 
 1. Create a Supabase project. Run both SQL files in `supabase/migrations` in timestamp order once in the SQL editor, or link an empty project and use `supabase db push`. For an existing populated database review names and permissions first. Do not run the development fixture on hosted production. The core migration creates the buckets and adds trips to Realtime. The second migration moves privileged RPC implementations to the private schema. Keep that schema outside the exposed Data API schemas. Both migrations have already been applied to the existing Mumbai project.

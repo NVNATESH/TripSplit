@@ -8,6 +8,10 @@ For a shared trip, sign up, confirm your email and choose Create a New Trip. Add
 
 Use Invite Members to generate a single-use code or copy a link. Choose an existing offline traveler so their history follows them when they join. Restrict the link to their verified email for extra protection. Share it privately. Codes expire after seven days. Additional custodians can be assigned from Members → member balance → Manage member.
 
+## Missing confirmation email
+
+Check your inbox and spam folder for the latest link. If you already signed up, open Login → Resend confirmation email. Enter your email without re-registering. A retry timer protects against repeated requests. If the limit persists, contact the operator to check delivery settings. Confirmed users can still sign in with their password.
+
 ## Record expenses
 
 1. Tap Add → Add Expense. Type a title and amount.
