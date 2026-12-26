@@ -6,6 +6,6 @@ dist
 playwright-report
 test-results
 *.log
-supabase/.temp
+**/supabase/.temp/
 .tmp
 TripSplit-source.zip
