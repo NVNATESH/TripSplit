@@ -1,0 +1,11 @@
+node_modules
+.vercel
+dist
+.env*
+!.env.example
+playwright-report
+test-results
+*.log
+supabase/.temp
+.tmp
+TripSplit-source.zip
