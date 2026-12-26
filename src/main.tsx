@@ -12,7 +12,20 @@ const Auth = lazy(() => import("./features/auth/Auth"));
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, networkMode: "always" } },
 });
-if (location.pathname === "/" && location.hash.includes("access_token=")) {
+const callback = new URLSearchParams(location.hash.slice(1));
+const query = new URLSearchParams(location.search);
+if ((callback.get("error_code") ?? query.get("error_code")) === "otp_expired") {
+  const recovery =
+    location.pathname === "/auth/reset" || callback.get("type") === "recovery";
+  history.replaceState(
+    null,
+    "",
+    recovery ? "/auth/forgot?expired=1" : "/auth/resend?expired=1",
+  );
+} else if (
+  location.pathname === "/" &&
+  location.hash.includes("access_token=")
+) {
   const dest = location.hash.includes("type=recovery") ? "/auth/reset" : "/app";
   history.replaceState(null, "", dest + location.hash);
 }

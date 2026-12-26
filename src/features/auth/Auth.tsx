@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import {
+  useParams,
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,6 +45,8 @@ export default function Auth() {
   return <AuthForm key={mode} mode={mode} />;
 }
 function AuthForm({ mode }: { mode?: string }) {
+  const [params] = useSearchParams();
+  const expired = params.get("expired") === "1";
   const signup = mode === "signup",
     forgot = mode === "forgot",
     reset = mode === "reset",
@@ -83,6 +90,14 @@ function AuthForm({ mode }: { mode?: string }) {
                   ? "Choose a new password"
                   : "Welcome back"}
         </h1>
+        {!sent && expired && (forgot || resend) && (
+          <div className="notice warn" role="alert">
+            This link expired or was already used.{" "}
+            {forgot
+              ? "Request a new password reset link below."
+              : "If you already confirmed your email, log in. Otherwise, request a new link below and open only the newest email."}
+          </div>
+        )}
         {sent ? (
           <p role="status">
             {forgot
@@ -118,7 +133,7 @@ function AuthForm({ mode }: { mode?: string }) {
                   Continue with Google
                 </Btn>
               )}
-            {resend && (
+            {resend && !expired && (
               <p>
                 Enter the email you used to sign up. If you already received a
                 confirmation link, try it first.

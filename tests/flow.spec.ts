@@ -41,6 +41,29 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await server?.close();
 });
+test("expired email callbacks lead to the right recovery form without sending email", async ({
+  page,
+}) => {
+  test.skip(Boolean(process.env.SITE_URL), "Local callback test");
+  for (const [path, target] of [
+    ["/", "resend"],
+    ["/app", "resend"],
+    ["/auth/reset", "forgot"],
+  ]) {
+    await page.goto(
+      path +
+        "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired&sb=",
+    );
+    await expect(page).toHaveURL(
+      new RegExp("/auth/" + target + "[?]expired=1$"),
+    );
+    await expect(page.getByRole("alert")).toContainText(
+      "expired or was already used",
+    );
+    await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+  }
+});
 test("limited signup keeps login accessible and confirmation resend available after a pause", async ({
   page,
 }) => {
