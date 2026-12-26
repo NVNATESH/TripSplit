@@ -41,6 +41,56 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await server?.close();
 });
+test("limited signup keeps login accessible and confirmation resend available after a pause", async ({
+  page,
+}) => {
+  test.skip(
+    Boolean(process.env.SITE_URL),
+    "Only intercept authentication in local preview",
+  );
+  await page.clock.install();
+  let signupRequests = 0;
+  let resends = 0;
+  await page.route("**/auth/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === "OPTIONS")
+      return route.fulfill({ status: 204 });
+    if (path.endsWith("/signup")) {
+      signupRequests++;
+      return route.fulfill({
+        status: 429,
+        json: {
+          code: "over_email_send_rate_limit",
+          msg: "email rate limit exceeded",
+        },
+      });
+    }
+    if (path.endsWith("/resend")) {
+      resends++;
+      return route.fulfill({ status: 200, json: {} });
+    }
+    return route.abort();
+  });
+  await page.goto("/auth/signup");
+  test.skip(
+    await page.getByText(/Account access needs/).isVisible(),
+    "Requires a configured preview",
+  );
+  await page.getByLabel("Display name").fill("Test");
+  await page.getByLabel("Email", { exact: true }).fill("test@example.invalid");
+  await page.getByLabel("Password", { exact: true }).fill("testing-only");
+  await page.getByRole("button", { name: "Sign up" }).click();
+  await expect(page.getByRole("alert")).toContainText("temporarily limited");
+  await page.getByRole("link", { name: "Log in" }).click();
+  await expect(page.getByRole("button", { name: "Log in" })).toBeEnabled();
+  await page.getByRole("link", { name: "Resend confirmation email" }).click();
+  await expect(page.getByRole("button", { name: /Retry in/ })).toBeDisabled();
+  await page.clock.fastForward(61000);
+  await page.getByLabel("Email", { exact: true }).fill("test@example.invalid");
+  await page.getByRole("button", { name: "Resend confirmation email" }).click();
+  await expect(page.getByRole("status")).toContainText("confirmation link");
+  expect([signupRequests, resends]).toEqual([1, 1]);
+});
 test("installed service worker loads the ledger offline", async ({
   page,
   context,
